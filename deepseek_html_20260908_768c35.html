@@ -4,907 +4,1267 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.5, user-scalable=yes">
     <title>国际计算器</title>
+    <script src="https://cdn.sheetjs.com/xlsx-0.20.0/package/dist/xlsx.full.min.js"></script>
     <style>
         :root {
             --bg: #f4f7fb;
             --card-bg: #ffffff;
             --primary: #1e3a5f;
             --primary-light: #2c5282;
-            --accent: #e07b39;
-            --accent-hover: #c96a2e;
             --green: #2f855a;
-            --green-light: #e6fffa;
             --orange: #dd6b20;
-            --orange-light: #fffaf0;
             --purple: #6b46c1;
-            --purple-light: #faf5ff;
             --blue: #3182ce;
-            --blue-light: #ebf8ff;
+            --red: #c53030;
             --text: #1e2b3a;
             --text-light: #5e6f82;
             --border: #dce3ec;
-            --shadow: 0 10px 30px rgba(0, 20, 40, 0.08);
             --radius: 20px;
             --radius-sm: 12px;
-            --transition: 0.2s ease;
-            --font: 'Inter', 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
         }
 
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
 
         body {
             background: linear-gradient(145deg, #f0f4fa 0%, #e8edf5 100%);
-            font-family: var(--font);
+            font-family: 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
             color: var(--text);
             min-height: 100vh;
             display: flex;
             flex-direction: column;
             align-items: center;
-            padding: 1.5rem 1rem;
+            padding: 1rem;
         }
 
         .app-container {
-            max-width: 900px;
+            max-width: 950px;
             width: 100%;
             background: var(--card-bg);
             border-radius: var(--radius);
-            box-shadow: var(--shadow);
-            padding: 2rem 2rem 2.5rem;
-            border: 1px solid rgba(255, 255, 255, 0.6);
+            box-shadow: 0 10px 30px rgba(0, 20, 40, 0.08);
+            padding: 1.2rem;
         }
 
         h1 {
-            font-size: 1.8rem;
-            font-weight: 600;
-            letter-spacing: -0.02em;
+            font-size: 1.4rem;
             color: var(--primary);
-            display: flex;
-            align-items: center;
-            gap: 0.6rem;
-            margin-bottom: 1.2rem;
-            border-bottom: 2px solid var(--border);
-            padding-bottom: 1rem;
-        }
-
-        h1 .icon {
-            font-size: 2rem;
-        }
-
-        .section-title {
-            font-weight: 600;
-            font-size: 1rem;
-            color: var(--primary-light);
             margin-bottom: 0.8rem;
-            display: flex;
-            align-items: center;
-            gap: 0.4rem;
-            flex-wrap: wrap;
+            border-bottom: 2px solid var(--border);
+            padding-bottom: 0.7rem;
         }
 
-        .section-badge {
-            background: #eef3f9;
-            padding: 0.2rem 0.7rem;
-            border-radius: 30px;
-            font-size: 0.7rem;
-            font-weight: 600;
-            color: var(--primary-light);
-            letter-spacing: 0.03em;
-        }
-
-        .tag-green { background: var(--green-light); color: var(--green); padding: 0.15rem 0.7rem; border-radius: 30px; font-size: 0.7rem; font-weight: 600; }
-        .tag-orange { background: var(--orange-light); color: var(--orange); padding: 0.15rem 0.7rem; border-radius: 30px; font-size: 0.7rem; font-weight: 600; }
-        .tag-purple { background: var(--purple-light); color: var(--purple); padding: 0.15rem 0.7rem; border-radius: 30px; font-size: 0.7rem; font-weight: 600; }
-        .tag-blue { background: var(--blue-light); color: var(--blue); padding: 0.15rem 0.7rem; border-radius: 30px; font-size: 0.7rem; font-weight: 600; }
-
-        .input-group {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 1rem;
-            margin-bottom: 1.2rem;
-        }
-
-        .input-field {
-            flex: 1 1 150px;
-            display: flex;
-            flex-direction: column;
-            gap: 0.4rem;
-        }
-
-        .input-field label {
-            font-weight: 500;
-            font-size: 0.85rem;
-            color: var(--text-light);
-            letter-spacing: 0.02em;
-        }
-
-        .input-field input {
+        .section-title { font-weight: 600; color: var(--primary-light); margin-bottom: 0.6rem; font-size: 0.9rem; }
+        .input-group { display: flex; flex-wrap: wrap; gap: 0.7rem; margin-bottom: 0.8rem; }
+        .input-field { flex: 1 1 130px; }
+        .input-field label { display: block; font-size: 0.78rem; color: var(--text-light); margin-bottom: 0.2rem; }
+        .input-field input, .input-field select {
+            width: 100%;
             border: 1.5px solid var(--border);
-            border-radius: var(--radius-sm);
-            padding: 0.8rem 1rem;
-            font-size: 1rem;
-            font-weight: 500;
+            border-radius: 8px;
+            padding: 0.6rem;
+            font-size: 0.9rem;
             background: #fafcff;
-            transition: border 0.15s, box-shadow 0.15s;
             outline: none;
-            width: 100%;
         }
 
-        .input-field input:focus {
-            border-color: var(--primary-light);
-            box-shadow: 0 0 0 4px rgba(44, 82, 130, 0.1);
-            background: white;
-        }
-
-        .input-field input[type="number"] { -moz-appearance: textfield; }
-        .input-field input[type="number"]::-webkit-outer-spin-button,
-        .input-field input[type="number"]::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
-
-        .btn-calculate {
-            background: var(--primary);
-            color: white;
+        .btn {
             border: none;
             border-radius: 40px;
-            padding: 1rem 2rem;
-            font-size: 1.15rem;
-            font-weight: 600;
-            letter-spacing: 0.02em;
-            cursor: pointer;
-            transition: background var(--transition), transform 0.1s ease;
-            box-shadow: 0 8px 20px rgba(30, 58, 95, 0.25);
-            width: 100%;
-            margin-top: 0.8rem;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 0.5rem;
-        }
-        .btn-calculate:hover { background: var(--primary-light); box-shadow: 0 12px 28px rgba(30, 58, 95, 0.35); }
-        .btn-calculate:active { transform: scale(0.98); background: #162b42; }
-
-        .divider { height: 1px; background: linear-gradient(to right, var(--border), transparent); margin: 1.8rem 0 1.5rem; }
-
-        /* 谷子类型卡片 */
-        .grain-types-container {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 1rem;
-            margin-bottom: 1.2rem;
-        }
-
-        .grain-type-card {
-            background: #fafbff;
-            border: 1.5px solid var(--border);
-            border-radius: var(--radius-sm);
-            padding: 1rem 1.2rem;
-            display: flex;
-            align-items: center;
-            gap: 0.8rem;
-            flex-wrap: wrap;
-            flex: 1 1 220px;
-            transition: all 0.15s;
-        }
-        .grain-type-card:hover { border-color: #b6c8dd; }
-
-        .grain-type-card .type-name-input {
-            flex: 1;
-            min-width: 80px;
-            border: none;
-            border-bottom: 2px dashed #cbd5e1;
-            background: transparent;
-            padding: 0.3rem 0.2rem;
-            font-size: 0.95rem;
-            font-weight: 600;
-            color: var(--primary);
-            outline: none;
-            transition: border 0.15s;
-        }
-        .grain-type-card .type-name-input:focus { border-bottom-color: var(--primary-light); }
-
-        .grain-type-card .weight-input {
-            width: 70px;
-            border: 1px solid var(--border);
-            border-radius: 6px;
-            padding: 0.35rem 0.3rem;
+            padding: 0.65rem 1rem;
             font-size: 0.85rem;
-            text-align: center;
-            background: white;
-            outline: none;
-        }
-        .grain-type-card .weight-input:focus { border-color: var(--purple); box-shadow: 0 0 0 3px rgba(107, 70, 193, 0.1); }
-        .grain-type-card .unit { font-size: 0.8rem; color: var(--text-light); }
-
-        .remove-type-btn {
-            background: none;
-            border: none;
-            color: #b0c0d0;
-            cursor: pointer;
-            font-size: 1.2rem;
-            line-height: 1;
-            padding: 0 0.3rem;
-            transition: color 0.2s;
-        }
-        .remove-type-btn:hover { color: #d43f3f; }
-
-        .add-type-btn {
-            background: transparent;
-            border: 2px dashed #b7c6da;
-            color: var(--primary-light);
-            border-radius: 40px;
-            padding: 0.6rem 1.2rem;
             font-weight: 600;
             cursor: pointer;
             transition: all 0.2s;
             display: inline-flex;
             align-items: center;
-            gap: 0.5rem;
-            font-size: 0.9rem;
+            justify-content: center;
+            gap: 0.3rem;
+            margin: 0.15rem 0;
+            width: 100%;
         }
-        .add-type-btn:hover { border-color: var(--primary-light); background: #f0f5fc; }
+        .btn-primary { background: var(--primary); color: white; }
+        .btn-green { background: var(--green); color: white; }
+        .btn-purple { background: var(--purple); color: white; }
+        .btn-blue { background: var(--blue); color: white; }
+        .btn-orange { background: var(--orange); color: white; }
+        .btn-red { background: var(--red); color: white; }
+        .btn-outline {
+            background: transparent;
+            border: 2px solid var(--primary-light);
+            color: var(--primary-light);
+        }
 
-        /* 包装总克重卡片 */
-        .packaging-total-card {
-            background: #fffbf5;
-            border: 1.5px solid #f0e0cc;
-            border-radius: var(--radius-sm);
-            padding: 1rem 1.2rem;
+        .btn-row { display: flex; gap: 0.4rem; flex-wrap: wrap; }
+        .btn-row .btn { flex: 1; min-width: 100px; }
+
+        .template-section {
+            background: #f8faff;
+            border: 1.5px dashed #b7c6da;
+            border-radius: 12px;
+            padding: 1rem;
+            margin-bottom: 1rem;
+        }
+        .template-section h3 {
+            font-size: 0.9rem;
+            color: var(--primary-light);
+            margin-bottom: 0.6rem;
+        }
+        .template-buttons {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+        .template-buttons .btn {
+            flex: 1;
+            min-width: 130px;
+        }
+        .template-hint {
+            font-size: 0.75rem;
+            color: #8b9eb0;
+            margin-top: 0.5rem;
+            line-height: 1.5;
+        }
+
+        .grain-types-container { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0.6rem 0; }
+        .grain-type-card {
+            background: #fafbff;
+            border: 1.5px solid var(--border);
+            border-radius: 8px;
+            padding: 0.5rem 0.7rem;
             display: flex;
             align-items: center;
-            gap: 0.8rem;
+            gap: 0.35rem;
             flex-wrap: wrap;
-            max-width: 300px;
-            margin-bottom: 1.2rem;
+            flex: 1 1 150px;
         }
-        .packaging-total-card .label {
-            font-weight: 600;
-            color: var(--orange);
-        }
-        .packaging-total-card input {
-            width: 100px;
-            border: 1px solid #e8d5c0;
-            border-radius: 6px;
-            padding: 0.35rem 0.3rem;
-            font-size: 0.85rem;
-            text-align: center;
-            background: white;
-            outline: none;
-        }
-        .packaging-total-card input:focus { border-color: var(--orange); box-shadow: 0 0 0 3px rgba(221, 107, 32, 0.1); }
-        .packaging-total-card .unit { font-size: 0.8rem; color: var(--text-light); }
-
-        /* 表格 */
-        .table-wrapper {
-            overflow-x: auto;
-            margin: 1rem 0;
-            border-radius: var(--radius-sm);
-            border: 1px solid var(--border);
-            background: white;
-        }
-
-        table {
-            width: 100%;
-            border-collapse: collapse;
-            min-width: 700px;
-            font-size: 0.88rem;
-        }
-
-        th {
-            background: #f0f4fa;
-            color: var(--primary);
-            font-weight: 600;
-            padding: 0.8rem 0.5rem;
-            text-align: left;
-            border-bottom: 2px solid #cbd6e4;
-            white-space: nowrap;
-        }
-
-        td {
-            padding: 0.7rem 0.5rem;
-            border-bottom: 1px solid #e2e8f0;
-            vertical-align: middle;
-        }
-
-        tr:last-child td { border-bottom: none; }
-
-        .name-input-cell input {
-            width: 90px;
+        .grain-type-card input[type="text"] {
             border: none;
             border-bottom: 2px dashed #cbd5e1;
-            background: transparent;
-            padding: 0.25rem 0.2rem;
-            font-size: 0.9rem;
-            font-weight: 500;
-            outline: none;
-        }
-        .name-input-cell input:focus { border-bottom-color: var(--primary-light); }
-
-        .member-grain-select {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 0.5rem;
-            align-items: center;
-        }
-
-        .grain-select-item {
-            display: flex;
-            align-items: center;
-            gap: 0.3rem;
-            background: #f7fafd;
-            padding: 0.2rem 0.5rem;
-            border-radius: 6px;
-            border: 1px solid #e2e8f0;
-        }
-        .grain-select-item select {
-            border: none;
-            background: transparent;
-            font-size: 0.8rem;
             padding: 0.2rem;
+            font-weight: 600;
             outline: none;
+            width: 70px;
+            font-size: 0.8rem;
         }
-        .grain-select-item input[type="number"] {
-            width: 45px;
-            border: 1px solid #e2e8f0;
+        .grain-type-card input[type="number"] {
+            width: 50px;
+            border: 1px solid var(--border);
             border-radius: 4px;
             padding: 0.2rem;
             text-align: center;
             font-size: 0.8rem;
         }
 
-        .total-grams-cell {
-            font-weight: 600;
-            color: var(--text-light);
-            text-align: right;
-            min-width: 70px;
-        }
-
-        .amount-cell {
-            font-weight: 700;
-            color: var(--primary);
-            text-align: right;
-            min-width: 80px;
-        }
-
-        .remove-cell button {
-            background: none;
-            border: none;
-            color: #b0c0d0;
-            cursor: pointer;
-            font-size: 1.4rem;
-            line-height: 1;
-            padding: 0 0.4rem;
-            transition: color 0.2s;
-        }
-        .remove-cell button:hover { color: #d43f3f; }
-
-        .add-member-btn {
-            background: transparent;
-            border: 2px dashed #b7c6da;
-            color: var(--primary-light);
-            border-radius: 40px;
-            padding: 0.7rem 1.5rem;
-            font-weight: 600;
-            cursor: pointer;
-            transition: all 0.2s;
+        .packaging-card {
+            background: #fffbf5;
+            border: 1.5px solid #f0e0cc;
+            border-radius: 8px;
+            padding: 0.5rem 0.8rem;
             display: inline-flex;
             align-items: center;
-            justify-content: center;
             gap: 0.5rem;
-            width: 100%;
-            margin-top: 0.5rem;
         }
-        .add-member-btn:hover { border-color: var(--primary-light); background: #f0f5fc; }
+        .packaging-card input {
+            width: 60px;
+            border: 1px solid #e8d5c0;
+            border-radius: 4px;
+            padding: 0.2rem;
+            text-align: center;
+        }
 
-        /* 汇总 */
+        .table-wrapper { overflow-x: auto; margin: 0.7rem 0; border-radius: 8px; border: 1px solid var(--border); }
+        table { width: 100%; border-collapse: collapse; min-width: 550px; font-size: 0.78rem; }
+        th { background: #f0f4fa; padding: 0.5rem 0.3rem; text-align: left; border-bottom: 2px solid #cbd6e4; font-size: 0.75rem; }
+        td { padding: 0.4rem 0.3rem; border-bottom: 1px solid #e2e8f0; vertical-align: middle; }
+
+        .member-name-input {
+            border: none;
+            border-bottom: 2px dashed #cbd5e1;
+            padding: 0.15rem;
+            font-weight: 500;
+            outline: none;
+            width: 55px;
+            font-size: 0.8rem;
+        }
+        .grain-select-item {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.15rem;
+            background: #f7fafd;
+            padding: 0.1rem 0.25rem;
+            border-radius: 4px;
+            border: 1px solid #e2e8f0;
+            margin: 0.03rem 0;
+        }
+        .grain-select-item select { border: none; background: transparent; font-size: 0.7rem; padding: 0.05rem; }
+        .grain-select-item input[type="number"] {
+            width: 35px;
+            border: 1px solid #e2e8f0;
+            border-radius: 3px;
+            text-align: center;
+            font-size: 0.7rem;
+            padding: 0.05rem;
+        }
+        .remove-btn { background: none; border: none; color: #b0c0d0; cursor: pointer; font-size: 0.9rem; padding: 0 0.1rem; }
+
+        .amount-cell { font-weight: 700; color: var(--primary); text-align: right; }
+        .total-grams-cell { font-weight: 600; text-align: right; }
+
         .summary-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
-            gap: 1rem;
-            background: #f5f9ff;
-            border-radius: var(--radius-sm);
-            padding: 1.5rem 1.8rem;
-            border: 1px solid #dbe6f2;
-            margin-top: 1rem;
-        }
-        .summary-item { display: flex; flex-direction: column; gap: 0.25rem; }
-        .summary-label { font-size: 0.75rem; font-weight: 600; color: #4d637c; text-transform: uppercase; letter-spacing: 0.04em; }
-        .summary-value { font-size: 1.4rem; font-weight: 700; color: var(--primary); line-height: 1.2; }
-        .summary-value small { font-size: 0.85rem; font-weight: 500; color: #54738f; }
-
-        .footer-note {
-            margin-top: 1.8rem;
-            font-size: 0.8rem;
-            color: #8b9eb0;
-            text-align: center;
-            border-top: 1px solid #e4eaf2;
-            padding-top: 1.2rem;
-        }
-
-        .error-msg {
-            color: #c53030;
-            background: #fff5f5;
-            border-radius: 8px;
-            padding: 0.6rem 1rem;
-            margin-bottom: 1rem;
-            font-size: 0.9rem;
-            font-weight: 500;
-            display: flex;
-            align-items: center;
+            grid-template-columns: repeat(auto-fit, minmax(95px, 1fr));
             gap: 0.5rem;
+            background: #f5f9ff;
+            border-radius: 8px;
+            padding: 0.8rem;
+            border: 1px solid #dbe6f2;
+            margin-top: 0.6rem;
+        }
+        .summary-item small { color: #4d637c; font-size: 0.6rem; }
+        .summary-value { font-size: 0.9rem; font-weight: 700; color: var(--primary); }
+
+        .toast {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: var(--green);
+            color: white;
+            padding: 0.7rem 1rem;
+            border-radius: 8px;
+            z-index: 9999;
+            font-size: 0.85rem;
+            animation: fadeInOut 3s ease;
+            max-width: 85vw;
+        }
+        @keyframes fadeInOut {
+            0% { opacity: 0; }
+            15% { opacity: 1; }
+            85% { opacity: 1; }
+            100% { opacity: 0; }
+        }
+
+        .file-input-wrapper {
+            position: relative;
+            overflow: hidden;
+            display: inline-block;
+            width: 100%;
+        }
+        .file-input-wrapper input[type="file"] {
+            position: absolute;
+            left: 0;
+            top: 0;
+            opacity: 0;
+            width: 100%;
+            height: 100%;
+            cursor: pointer;
+            font-size: 100px;
+        }
+
+        .import-status {
+            font-size: 0.8rem;
+            margin-top: 0.5rem;
+            padding: 0.5rem;
+            border-radius: 6px;
+            display: none;
+        }
+        .import-status.success {
+            display: block;
+            background: #e6fffa;
+            color: var(--green);
+            border: 1px solid #b2f5ea;
+        }
+        .import-status.error {
+            display: block;
+            background: #fff5f5;
+            color: var(--red);
             border: 1px solid #fad1d1;
         }
-        .hidden { display: none; }
 
-        @media (max-width: 700px) {
-            .app-container { padding: 1.2rem 1rem; }
-            .summary-grid { padding: 1rem; grid-template-columns: 1fr 1fr; }
-            .summary-value { font-size: 1.2rem; }
-            th, td { padding: 0.6rem 0.4rem; font-size: 0.8rem; }
+        /* 历史记录 */
+        .history-section {
+            background: #f8faff;
+            border: 1.5px solid var(--border);
+            border-radius: 12px;
+            padding: 0.8rem;
+            margin-top: 0.6rem;
+        }
+        .history-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 0.5rem;
+            margin-bottom: 0.6rem;
+        }
+        .history-hint {
+            font-size: 0.75rem;
+            color: #8b9eb0;
+        }
+        .history-clear-btn {
+            border: 1px solid #fad1d1;
+            color: var(--red);
+            background: #fff;
+            border-radius: 6px;
+            padding: 0.35rem 0.6rem;
+            font-size: 0.72rem;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+        .history-list {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+        .history-item {
+            background: #fff;
+            border: 1px solid #dbe6f2;
+            border-radius: 8px;
+            padding: 0.6rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 0.6rem;
+        }
+        .history-meta {
+            font-size: 0.78rem;
+            color: var(--text);
+            line-height: 1.5;
+            min-width: 0;
+        }
+        .history-meta > div + div {
+            color: var(--text-light);
+            font-size: 0.72rem;
+            margin-top: 0.2rem;
+            word-break: break-all;
+        }
+        .history-actions {
+            display: flex;
+            gap: 0.35rem;
+            flex-shrink: 0;
+        }
+        .history-actions button {
+            border: 1px solid var(--border);
+            background: #fff;
+            border-radius: 6px;
+            padding: 0.35rem 0.55rem;
+            font-size: 0.72rem;
+            cursor: pointer;
+            color: var(--primary-light);
+        }
+        .history-actions button:hover { background: #f0f4fa; }
+        .history-actions button.history-delete {
+            color: var(--red);
+            border-color: #fad1d1;
+        }
+        .history-empty {
+            font-size: 0.78rem;
+            color: #8b9eb0;
+            padding: 0.4rem 0;
+        }
+        @media (max-width: 600px) {
+            .history-item { flex-direction: column; align-items: stretch; }
+            .history-actions { justify-content: flex-end; }
         }
     </style>
 </head>
 <body>
     <div class="app-container">
-        <h1>
-            <span class="icon">🌍</span> 国际计算器
-        </h1>
+        <h1>🌍 国际计算器</h1>
 
-        <!-- 费用设置 -->
-        <div class="section-title">💰 总费用设置 <span class="section-badge">只需国际运费总价</span></div>
+        <div class="template-section">
+            <h3>📁 模板管理</h3>
+            <div class="template-buttons">
+                <button id="downloadTemplateBtn" class="btn btn-orange">📄 下载模板</button>
+                <div class="file-input-wrapper">
+                    <button class="btn btn-outline">📤 导入模板</button>
+                    <input type="file" id="importTemplateInput" accept=".xlsx,.xls">
+                </div>
+            </div>
+            <div class="template-hint">
+                💡 模板只需填：运费、包装物总重量、谷子种类+克重、成员名单。导入后在网页内部分配谷子。
+            </div>
+            <div id="importStatus" class="import-status"></div>
+        </div>
+
+        <div class="section-title">💰 总费用</div>
         <div class="input-group">
             <div class="input-field">
                 <label>国际运费总价</label>
-                <input type="number" id="totalShippingAmount" placeholder="0.00" min="0" step="0.01" value="300.00">
+                <input type="number" id="totalShippingAmount" value="300" min="0" step="0.01">
             </div>
             <div class="input-field">
-                <label>货币符号</label>
-                <input type="text" id="currencySymbol" placeholder="€" value="€" maxlength="5" style="font-weight:600;">
+                <label>币种</label>
+                <select id="currencySymbol">
+                    <option value="¥" selected>日元 (¥)</option>
+                    <option value="￥">人民币 (￥)</option>
+                </select>
             </div>
         </div>
 
-        <!-- 谷子类型库 -->
-        <div class="section-title">📋 谷子类型库 <span class="tag-purple">点击名称可修改</span> <span class="tag-blue">同类型只需测一次克重</span></div>
+        <div class="section-title">📋 谷子类型库 <small style="color:#8b9eb0;">(点击名称修改)</small></div>
         <div id="grainTypesContainer" class="grain-types-container"></div>
-        <button id="addGrainTypeBtn" class="add-type-btn">＋ 添加谷子类型</button>
+        <button id="addGrainTypeBtn" class="btn btn-purple">＋ 添加谷子类型</button>
 
-        <!-- 包装总克重 -->
-        <div class="section-title" style="margin-top: 1rem;">📦 包装总克重 <span class="tag-orange">所有包装合计</span></div>
-        <div class="packaging-total-card">
-            <span class="label">总克重</span>
-            <input type="number" id="totalPackagingGrams" min="0" step="0.1" value="245">
-            <span class="unit">g</span>
+        <div class="section-title" style="margin-top:0.7rem;">📦 包装物总重量（除去谷子以外的重量）</div>
+        <div class="packaging-card">
+            <span>总重量</span>
+            <input type="number" id="totalPackagingGrams" value="245" min="0" step="0.1">
+            <span>g</span>
         </div>
 
-        <!-- 成员表格 -->
-        <div class="section-title" style="margin-top: 1.5rem;">👥 成员明细 <span class="tag-blue">谷子类型×数量</span> <span class="tag-orange">包装克重平均分配</span></div>
+        <div class="section-title" style="margin-top:0.7rem;">👥 成员明细</div>
         <div class="table-wrapper">
-            <table id="memberTable">
+            <table>
                 <thead>
-                    <tr>
-                        <th style="width:12%;">姓名</th>
-                        <th style="width:35%;">所吃谷子</th>
-                        <th style="width:12%;">包装克重(g)</th>
-                        <th style="width:15%; text-align:right;">总克重</th>
-                        <th style="width:18%; text-align:right;">应摊运费</th>
-                        <th style="width:8%;"></th>
-                    </tr>
+                    <tr><th>姓名</th><th>所吃谷子</th><th>包装物重量(g)</th><th>总克重(g)</th><th>应摊运费</th><th></th></tr>
                 </thead>
                 <tbody id="tableBody"></tbody>
             </table>
         </div>
-        <button id="addMemberBtn" class="add-member-btn">＋ 添加成员</button>
+        <button id="addMemberBtn" class="btn btn-blue">＋ 添加成员</button>
 
-        <button id="calculateBtn" class="btn-calculate">🧮 按克重比例分摊运费</button>
-
-        <div class="divider"></div>
-        <div class="summary-grid">
-            <div class="summary-item"><span class="summary-label">谷子总克重</span><span class="summary-value" id="totalGrainGrams">0.0 <small>g</small></span></div>
-            <div class="summary-item"><span class="summary-label">包装总克重</span><span class="summary-value" id="totalPackGramsDisplay">0.0 <small>g</small></span></div>
-            <div class="summary-item"><span class="summary-label">总克重合计</span><span class="summary-value" id="totalCombinedGrams">0.0 <small>g</small></span></div>
-            <div class="summary-item"><span class="summary-label">运费总额</span><span class="summary-value" id="displayShippingAmount">0.00 <small id="shipCur"></small></span></div>
-            <div class="summary-item"><span class="summary-label">每克单价</span><span class="summary-value" id="perGramPrice">0.000 <small id="perGramCur"></small></span></div>
+        <div class="btn-row" style="margin-top:0.5rem;">
+            <button id="calculateBtn" class="btn btn-primary">🧮 计算</button>
+            <button id="exportBtn" class="btn btn-green">📥 导出XLSX</button>
         </div>
 
-        <div class="footer-note">
-            💡 每位成员应摊运费 = (个人谷子总克重 + 个人包装克重) ÷ 全体成员总克重 × 国际运费总价。<br>
-            包装总克重会在所有成员之间平均分配（即每人分得 包装总克重 ÷ 成员数）。
+        <div class="summary-grid">
+            <div class="summary-item"><small>谷子总克重</small><div class="summary-value" id="totalGrainGrams">0.0g</div></div>
+            <div class="summary-item"><small>包装物总重量</small><div class="summary-value" id="totalPackGramsDisplay">0.0g</div></div>
+            <div class="summary-item"><small>总克重合计</small><div class="summary-value" id="totalCombinedGrams">0.0g</div></div>
+            <div class="summary-item"><small>运费总额</small><div class="summary-value" id="displayShippingAmount">0.00</div></div>
+            <div class="summary-item"><small>每克单价</small><div class="summary-value" id="perGramPrice">0.000</div></div>
+        </div>
+
+        <div class="section-title" style="margin-top:1rem;">🕘 历史记录</div>
+        <div class="history-section">
+            <div class="history-header">
+                <span class="history-hint">点击“计算”后自动保存，关闭网页后仍可查看。</span>
+                <button id="clearHistoryBtn" class="history-clear-btn" type="button">清空历史</button>
+            </div>
+            <div id="historyList" class="history-list"></div>
         </div>
     </div>
 
     <script>
-        (function() {
-            // ---------- 初始谷子类型 ----------
-            let grainTypes = [
-                { id: 'gt1', name: '普通谷子', weightPerUnit: 50 },
-                { id: 'gt2', name: '大颗粒谷子', weightPerUnit: 80 },
-                { id: 'gt3', name: '混合坚果', weightPerUnit: 120 }
-            ];
+        // ==================== 全局状态 ====================
+        let grainTypes = [
+            { id: 'gt1', name: '普通谷子', weightPerUnit: 50 },
+            { id: 'gt2', name: '大颗粒谷子', weightPerUnit: 80 },
+            { id: 'gt3', name: '混合坚果', weightPerUnit: 120 }
+        ];
 
-            // ---------- 初始成员 ----------
-            let members = [
-                { 
-                    id: 'm1', 
-                    name: 'Alice', 
-                    grainItems: [
-                        { typeId: 'gt1', quantity: 3 },
-                        { typeId: 'gt2', quantity: 1 }
-                    ]
-                },
-                { 
-                    id: 'm2', 
-                    name: 'Bob', 
-                    grainItems: [
-                        { typeId: 'gt2', quantity: 2 },
-                        { typeId: 'gt3', quantity: 1 }
-                    ]
-                },
-                { 
-                    id: 'm3', 
-                    name: 'Charlie', 
-                    grainItems: [
-                        { typeId: 'gt1', quantity: 5 },
-                        { typeId: 'gt3', quantity: 2 }
-                    ]
+        let members = [
+            { id: 'm1', name: 'Alice', grainItems: [{ typeId: 'gt1', quantity: 3 }, { typeId: 'gt2', quantity: 1 }] },
+            { id: 'm2', name: 'Bob', grainItems: [{ typeId: 'gt2', quantity: 2 }, { typeId: 'gt3', quantity: 1 }] },
+            { id: 'm3', name: 'Charlie', grainItems: [{ typeId: 'gt1', quantity: 5 }, { typeId: 'gt3', quantity: 2 }] }
+        ];
+
+        let nextGrainTypeId = 4;
+        let nextMemberId = 4;
+
+        // ==================== 本地存储配置 ====================
+        const HISTORY_KEY = 'internationalCalculatorHistoryV1';
+        const DRAFT_KEY = 'internationalCalculatorDraftV1';
+        const MAX_HISTORY = 50;
+        let draftTimer = null;
+
+        // ==================== 工具函数 ====================
+        function getPerMemberPackagingGrams() {
+            const totalPackaging = parseFloat(document.getElementById('totalPackagingGrams').value) || 0;
+            return members.length > 0 ? totalPackaging / members.length : 0;
+        }
+
+        function getMemberGrainGrams(member) {
+            let total = 0;
+            member.grainItems.forEach(item => {
+                const type = grainTypes.find(t => t.id === item.typeId);
+                if (type && !isNaN(type.weightPerUnit)) {
+                    total += type.weightPerUnit * (parseFloat(item.quantity) || 0);
                 }
-            ];
+            });
+            return total;
+        }
 
-            let nextGrainTypeId = 4;
-            let nextMemberId = 4;
+        function showToast(msg, type = 'success') {
+            const toast = document.createElement('div');
+            toast.className = 'toast';
+            toast.style.background = type === 'error' ? 'var(--red)' : 'var(--green)';
+            toast.textContent = msg;
+            document.body.appendChild(toast);
+            setTimeout(() => toast.remove(), 3000);
+        }
 
-            // DOM元素
-            const grainTypesContainer = document.getElementById('grainTypesContainer');
-            const tableBody = document.getElementById('tableBody');
-            const addGrainTypeBtn = document.getElementById('addGrainTypeBtn');
-            const addMemberBtn = document.getElementById('addMemberBtn');
-            const calculateBtn = document.getElementById('calculateBtn');
-            const totalShippingInput = document.getElementById('totalShippingAmount');
-            const totalPackagingGramsInput = document.getElementById('totalPackagingGrams');
-            const currencySymbolInput = document.getElementById('currencySymbol');
-            const errorBox = document.getElementById('errorBox');
-            const errorText = document.getElementById('errorText');
+        function showImportStatus(msg, type) {
+            const el = document.getElementById('importStatus');
+            el.className = 'import-status ' + type;
+            el.textContent = msg;
+            if (type === 'success') {
+                setTimeout(() => { el.className = 'import-status'; }, 5000);
+            }
+        }
 
-            // 汇总元素
-            const totalGrainGramsDisplay = document.getElementById('totalGrainGrams');
-            const totalPackGramsDisplay = document.getElementById('totalPackGramsDisplay');
-            const totalCombinedGramsDisplay = document.getElementById('totalCombinedGrams');
-            const displayShippingAmount = document.getElementById('displayShippingAmount');
-            const perGramPriceDisplay = document.getElementById('perGramPrice');
-            const shipCur = document.getElementById('shipCur');
-            const perGramCur = document.getElementById('perGramCur');
+        function escapeHtml(value) {
+            return String(value == null ? '' : value)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
 
-            // ---------- 渲染谷子类型 ----------
-            function renderGrainTypes() {
-                grainTypesContainer.innerHTML = '';
-                grainTypes.forEach((type, idx) => {
-                    const card = document.createElement('div');
-                    card.className = 'grain-type-card';
+        function formatDateTime(iso) {
+            const d = new Date(iso);
+            if (isNaN(d.getTime())) return iso || '';
+            return d.toLocaleString('zh-CN', { hour12: false });
+        }
 
-                    // 可编辑的名称输入框
-                    const nameInput = document.createElement('input');
-                    nameInput.type = 'text';
-                    nameInput.className = 'type-name-input';
-                    nameInput.value = type.name;
-                    nameInput.placeholder = '输入名称';
-                    nameInput.title = '点击修改谷子名称';
-                    nameInput.addEventListener('input', (e) => {
-                        grainTypes[idx].name = e.target.value;
-                        renderMemberTable(); // 重新渲染成员表格以更新下拉选项中的名称
-                    });
+        function formatMoney(n) {
+            return (Number(n) || 0).toFixed(2);
+        }
 
-                    // 克重输入
-                    const weightInput = document.createElement('input');
-                    weightInput.type = 'number';
-                    weightInput.min = '0';
-                    weightInput.step = '0.1';
-                    weightInput.className = 'weight-input';
-                    weightInput.value = type.weightPerUnit;
-                    weightInput.title = '单个克重(g)';
-                    weightInput.addEventListener('input', (e) => {
-                        const val = parseFloat(e.target.value);
-                        grainTypes[idx].weightPerUnit = isNaN(val) ? 0 : val;
-                    });
+        function formatWeight(n) {
+            return (Number(n) || 0).toFixed(1);
+        }
 
-                    const unitSpan = document.createElement('span');
-                    unitSpan.className = 'unit';
-                    unitSpan.textContent = 'g/个';
+        // ==================== 草稿与历史记录 ====================
+        function getCurrentState() {
+            return {
+                grainTypes: grainTypes.map(t => ({ ...t })),
+                members: members.map(m => ({
+                    id: m.id,
+                    name: m.name,
+                    grainItems: m.grainItems.map(item => ({ ...item }))
+                })),
+                totalShippingAmount: document.getElementById('totalShippingAmount').value,
+                totalPackagingGrams: document.getElementById('totalPackagingGrams').value,
+                currencySymbol: document.getElementById('currencySymbol').value,
+                nextGrainTypeId: nextGrainTypeId,
+                nextMemberId: nextMemberId
+            };
+        }
 
-                    // 删除按钮
-                    const removeBtn = document.createElement('button');
-                    removeBtn.className = 'remove-type-btn';
-                    removeBtn.innerHTML = '&times;';
-                    removeBtn.title = '删除该类型';
-                    removeBtn.addEventListener('click', () => removeGrainType(type.id));
+        function applyState(state) {
+            if (!state) return;
 
-                    card.appendChild(nameInput);
-                    card.appendChild(weightInput);
-                    card.appendChild(unitSpan);
-                    card.appendChild(removeBtn);
-                    grainTypesContainer.appendChild(card);
+            if (Array.isArray(state.grainTypes)) {
+                grainTypes = state.grainTypes.map(t => ({
+                    id: t.id || `gt${nextGrainTypeId++}`,
+                    name: t.name || '未命名',
+                    weightPerUnit: parseFloat(t.weightPerUnit) || 0
+                }));
+            }
+
+            if (Array.isArray(state.members)) {
+                members = state.members.map(m => ({
+                    id: m.id || `m${nextMemberId++}`,
+                    name: m.name || '未命名',
+                    grainItems: Array.isArray(m.grainItems)
+                        ? m.grainItems.map(item => ({
+                            typeId: item.typeId,
+                            quantity: Math.max(1, parseInt(item.quantity, 10) || 1)
+                        }))
+                        : []
+                }));
+            }
+
+            if (state.totalShippingAmount !== undefined) {
+                document.getElementById('totalShippingAmount').value = state.totalShippingAmount;
+            }
+            if (state.totalPackagingGrams !== undefined) {
+                document.getElementById('totalPackagingGrams').value = state.totalPackagingGrams;
+            }
+            if (state.currencySymbol) {
+                document.getElementById('currencySymbol').value = state.currencySymbol;
+            }
+            if (state.nextGrainTypeId) nextGrainTypeId = state.nextGrainTypeId;
+            if (state.nextMemberId) nextMemberId = state.nextMemberId;
+        }
+
+        function saveDraft() {
+            try {
+                localStorage.setItem(DRAFT_KEY, JSON.stringify(getCurrentState()));
+            } catch (e) {
+                console.warn('草稿保存失败:', e);
+            }
+        }
+
+        function saveDraftDebounced() {
+            clearTimeout(draftTimer);
+            draftTimer = setTimeout(saveDraft, 250);
+        }
+
+        function loadDraft() {
+            try {
+                const raw = localStorage.getItem(DRAFT_KEY);
+                return raw ? JSON.parse(raw) : null;
+            } catch (e) {
+                return null;
+            }
+        }
+
+        function loadHistory() {
+            try {
+                const raw = localStorage.getItem(HISTORY_KEY);
+                const arr = raw ? JSON.parse(raw) : [];
+                return Array.isArray(arr) ? arr : [];
+            } catch (e) {
+                return [];
+            }
+        }
+
+        function persistHistory(history) {
+            try {
+                localStorage.setItem(HISTORY_KEY, JSON.stringify(history));
+                return true;
+            } catch (e) {
+                console.error('历史记录保存失败:', e);
+                showToast('⚠️ 历史记录保存失败，请检查浏览器存储空间', 'error');
+                return false;
+            }
+        }
+
+        function saveHistoryRecord(summary) {
+            const symbol = document.getElementById('currencySymbol').value || '¥';
+            const record = {
+                id: Date.now().toString(36) + '-' + Math.random().toString(16).slice(2),
+                savedAt: new Date().toISOString(),
+                state: getCurrentState(),
+                summary: {
+                    shippingTotal: summary.shippingTotal,
+                    currency: symbol,
+                    perGramPrice: summary.perGramPrice,
+                    totalCombinedGrams: summary.totalCombinedGrams,
+                    totalGrainGrams: summary.totalGrainGrams,
+                    totalPackagingGrams: summary.totalPackagingGrams,
+                    memberCount: members.length
+                }
+            };
+
+            const history = loadHistory();
+            history.unshift(record);
+            while (history.length > MAX_HISTORY) history.pop();
+
+            if (persistHistory(history)) {
+                renderHistory();
+                showToast('✅ 计算完成，已保存历史记录');
+            }
+        }
+
+        function renderHistory() {
+            const history = loadHistory();
+            const listEl = document.getElementById('historyList');
+
+            if (history.length === 0) {
+                listEl.innerHTML = '<div class="history-empty">暂无历史记录。点击“计算”后会保存在本机浏览器中。</div>';
+                return;
+            }
+
+            listEl.innerHTML = history.map(record => {
+                const s = record.summary || {};
+                const symbol = s.currency || '¥';
+                return `
+                    <div class="history-item">
+                        <div class="history-meta">
+                            <div><strong>${escapeHtml(formatDateTime(record.savedAt))}</strong> · ${s.memberCount || 0} 人</div>
+                            <div>
+                                运费 ${escapeHtml(symbol)}${formatMoney(s.shippingTotal)}
+                                · 包装物总重量 ${formatWeight(s.totalPackagingGrams)}g
+                                · 总克重 ${formatWeight(s.totalCombinedGrams)}g
+                                · 每克 ${escapeHtml(symbol)}${(Number(s.perGramPrice) || 0).toFixed(3)}
+                            </div>
+                        </div>
+                        <div class="history-actions">
+                            <button type="button" data-history-load="${escapeHtml(record.id)}">查看/载入</button>
+                            <button type="button" class="history-delete" data-history-delete="${escapeHtml(record.id)}">删除</button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function loadHistoryRecord(id) {
+            const record = loadHistory().find(r => r.id === id);
+            if (!record) return;
+
+            applyState(record.state);
+            renderGrainTypes();
+            renderMemberTable();
+            calculate();
+            saveDraft();
+            showToast('✅ 已载入历史记录');
+        }
+
+        function deleteHistoryRecord(id) {
+            const history = loadHistory().filter(r => r.id !== id);
+            persistHistory(history);
+            renderHistory();
+        }
+
+        // ==================== 计算核心 ====================
+        function calculate() {
+            const shippingTotal = parseFloat(document.getElementById('totalShippingAmount').value) || 0;
+            const perMemberPackaging = getPerMemberPackagingGrams();
+            
+            const results = members.map(member => {
+                const grainGrams = getMemberGrainGrams(member);
+                const totalGrams = grainGrams + perMemberPackaging;
+                return { grainGrams, totalGrams };
+            });
+            
+            const totalCombinedGrams = results.reduce((sum, r) => sum + r.totalGrams, 0);
+            const perGramPrice = totalCombinedGrams > 0 ? shippingTotal / totalCombinedGrams : 0;
+            
+            members.forEach((member, index) => {
+                const amountCell = document.getElementById(`amount-${index}`);
+                const totalGramsCell = document.getElementById(`total-grams-${index}`);
+                if (amountCell) amountCell.textContent = (results[index].totalGrams * perGramPrice).toFixed(2);
+                if (totalGramsCell) totalGramsCell.textContent = results[index].totalGrams.toFixed(1);
+            });
+            
+            const totalGrainGrams = results.reduce((sum, r) => sum + r.grainGrams, 0);
+            const totalPackagingGrams = parseFloat(document.getElementById('totalPackagingGrams').value) || 0;
+            
+            document.getElementById('totalGrainGrams').textContent = totalGrainGrams.toFixed(1) + 'g';
+            document.getElementById('totalPackGramsDisplay').textContent = totalPackagingGrams.toFixed(1) + 'g';
+            document.getElementById('totalCombinedGrams').textContent = totalCombinedGrams.toFixed(1) + 'g';
+            
+            const symbol = document.getElementById('currencySymbol').value || '¥';
+            document.getElementById('displayShippingAmount').textContent = shippingTotal.toFixed(2) + ' ' + symbol;
+            document.getElementById('perGramPrice').textContent = perGramPrice.toFixed(3) + ' ' + symbol + '/g';
+
+            saveDraftDebounced();
+            
+            return { results, shippingTotal, perGramPrice, totalCombinedGrams, perMemberPackaging, totalGrainGrams, totalPackagingGrams };
+        }
+
+        // ==================== 渲染 ====================
+        function renderGrainTypes() {
+            const container = document.getElementById('grainTypesContainer');
+            container.innerHTML = '';
+            
+            grainTypes.forEach((type, idx) => {
+                const card = document.createElement('div');
+                card.className = 'grain-type-card';
+                
+                const nameInput = document.createElement('input');
+                nameInput.type = 'text';
+                nameInput.value = type.name;
+                nameInput.placeholder = '名称';
+                nameInput.addEventListener('input', (e) => {
+                    grainTypes[idx].name = e.target.value;
+                    renderMemberTable();
+                    saveDraftDebounced();
                 });
-                renderMemberTable();
-            }
+                
+                const weightInput = document.createElement('input');
+                weightInput.type = 'number';
+                weightInput.value = type.weightPerUnit;
+                weightInput.min = '0';
+                weightInput.step = '0.1';
+                weightInput.addEventListener('input', (e) => {
+                    grainTypes[idx].weightPerUnit = parseFloat(e.target.value) || 0;
+                    calculate();
+                });
+                
+                const unitSpan = document.createElement('span');
+                unitSpan.textContent = 'g/个';
+                unitSpan.style.fontSize = '0.7rem';
+                unitSpan.style.color = '#8b9eb0';
+                
+                const removeBtn = document.createElement('button');
+                removeBtn.className = 'remove-btn';
+                removeBtn.textContent = '×';
+                removeBtn.addEventListener('click', () => {
+                    if (grainTypes.length <= 1) return;
+                    grainTypes = grainTypes.filter(t => t.id !== type.id);
+                    members.forEach(m => { m.grainItems = m.grainItems.filter(item => item.typeId !== type.id); });
+                    renderGrainTypes();
+                    renderMemberTable();
+                });
+                
+                card.appendChild(nameInput);
+                card.appendChild(weightInput);
+                card.appendChild(unitSpan);
+                card.appendChild(removeBtn);
+                container.appendChild(card);
+            });
+        }
 
-            function removeGrainType(typeId) {
-                if (grainTypes.length <= 1) { showError('至少保留一种谷子类型'); return; }
-                grainTypes = grainTypes.filter(t => t.id !== typeId);
-                members.forEach(m => { m.grainItems = m.grainItems.filter(item => item.typeId !== typeId); });
-                renderGrainTypes();
-            }
-
-            // ---------- 渲染成员表格 ----------
-            function renderMemberTable() {
-                tableBody.innerHTML = '';
-                const perMemberPackaging = getPerMemberPackagingGrams();
-
-                members.forEach((member, mIdx) => {
-                    const row = document.createElement('tr');
-
-                    // 姓名
-                    const nameCell = document.createElement('td');
-                    nameCell.className = 'name-input-cell';
-                    const nameInput = document.createElement('input');
-                    nameInput.type = 'text';
-                    nameInput.placeholder = '姓名';
-                    nameInput.value = member.name;
-                    nameInput.addEventListener('input', (e) => { members[mIdx].name = e.target.value; });
-                    nameCell.appendChild(nameInput);
-
-                    // 所吃谷子
-                    const grainCell = document.createElement('td');
-                    const grainSelectDiv = document.createElement('div');
-                    grainSelectDiv.className = 'member-grain-select';
-                    member.grainItems.forEach((item, gIdx) => {
-                        const itemDiv = document.createElement('div');
-                        itemDiv.className = 'grain-select-item';
-                        const select = document.createElement('select');
-                        grainTypes.forEach(type => {
-                            const opt = document.createElement('option');
-                            opt.value = type.id;
-                            opt.textContent = type.name;
-                            if (type.id === item.typeId) opt.selected = true;
-                            select.appendChild(opt);
-                        });
-                        select.addEventListener('change', (e) => {
-                            members[mIdx].grainItems[gIdx].typeId = e.target.value;
-                        });
-                        const qtyInput = document.createElement('input');
-                        qtyInput.type = 'number';
-                        qtyInput.min = '0';
-                        qtyInput.step = '0.1';
-                        qtyInput.value = item.quantity;
-                        qtyInput.title = '数量';
-                        qtyInput.addEventListener('input', (e) => {
-                            const val = parseFloat(e.target.value);
-                            members[mIdx].grainItems[gIdx].quantity = isNaN(val) ? 0 : val;
-                        });
-                        const removeItemBtn = document.createElement('button');
-                        removeItemBtn.className = 'remove-type-btn';
-                        removeItemBtn.innerHTML = '×';
-                        removeItemBtn.style.fontSize = '1rem';
-                        removeItemBtn.title = '移除该谷子项';
-                        removeItemBtn.addEventListener('click', () => {
-                            members[mIdx].grainItems.splice(gIdx, 1);
-                            renderMemberTable();
-                        });
-                        itemDiv.appendChild(select);
-                        itemDiv.appendChild(qtyInput);
-                        itemDiv.appendChild(removeItemBtn);
-                        grainSelectDiv.appendChild(itemDiv);
+        function renderMemberTable() {
+            const tbody = document.getElementById('tableBody');
+            tbody.innerHTML = '';
+            const perMemberPackaging = getPerMemberPackagingGrams();
+            
+            members.forEach((member, mIdx) => {
+                const row = document.createElement('tr');
+                
+                const nameCell = document.createElement('td');
+                const nameInput = document.createElement('input');
+                nameInput.type = 'text';
+                nameInput.className = 'member-name-input';
+                nameInput.value = member.name;
+                nameInput.placeholder = '姓名';
+                nameInput.addEventListener('input', (e) => {
+                    members[mIdx].name = e.target.value;
+                    saveDraftDebounced();
+                });
+                nameCell.appendChild(nameInput);
+                
+                const grainCell = document.createElement('td');
+                const grainDiv = document.createElement('div');
+                grainDiv.style.display = 'flex';
+                grainDiv.style.flexWrap = 'wrap';
+                grainDiv.style.gap = '0.15rem';
+                
+                member.grainItems.forEach((item, gIdx) => {
+                    const itemDiv = document.createElement('div');
+                    itemDiv.className = 'grain-select-item';
+                    
+                    const select = document.createElement('select');
+                    grainTypes.forEach(type => {
+                        const opt = document.createElement('option');
+                        opt.value = type.id;
+                        opt.textContent = type.name;
+                        if (type.id === item.typeId) opt.selected = true;
+                        select.appendChild(opt);
                     });
-                    const addGrainBtn = document.createElement('button');
-                    addGrainBtn.className = 'add-type-btn';
-                    addGrainBtn.style.padding = '0.2rem 0.6rem';
-                    addGrainBtn.style.fontSize = '0.75rem';
-                    addGrainBtn.textContent = '+ 谷子';
-                    addGrainBtn.addEventListener('click', () => {
-                        if (grainTypes.length === 0) { showError('请先添加谷子类型'); return; }
-                        members[mIdx].grainItems.push({ typeId: grainTypes[0].id, quantity: 1 });
+                    select.addEventListener('change', (e) => {
+                        members[mIdx].grainItems[gIdx].typeId = e.target.value;
+                        calculate();
+                    });
+                    
+                    const qtyInput = document.createElement('input');
+                    qtyInput.type = 'number';
+                    qtyInput.value = item.quantity;
+                    qtyInput.min = '1';
+                    qtyInput.step = '1';
+                    qtyInput.addEventListener('input', (e) => {
+                        let val = parseInt(e.target.value, 10);
+                        if (isNaN(val) || val < 1) val = 1;
+                        e.target.value = val;
+                        members[mIdx].grainItems[gIdx].quantity = val;
+                        calculate();
+                    });
+                    qtyInput.addEventListener('blur', (e) => {
+                        let val = parseInt(e.target.value, 10);
+                        if (isNaN(val) || val < 1) val = 1;
+                        e.target.value = val;
+                        members[mIdx].grainItems[gIdx].quantity = val;
+                        calculate();
+                    });
+                    
+                    const removeItemBtn = document.createElement('button');
+                    removeItemBtn.className = 'remove-btn';
+                    removeItemBtn.textContent = '×';
+                    removeItemBtn.addEventListener('click', () => {
+                        members[mIdx].grainItems.splice(gIdx, 1);
                         renderMemberTable();
                     });
-                    grainSelectDiv.appendChild(addGrainBtn);
-                    grainCell.appendChild(grainSelectDiv);
-
-                    // 包装克重（平均分配，只读显示）
-                    const packCell = document.createElement('td');
-                    packCell.style.textAlign = 'center';
-                    packCell.style.fontWeight = '600';
-                    packCell.style.color = 'var(--orange)';
-                    packCell.textContent = perMemberPackaging.toFixed(1);
-
-                    // 总克重
-                    const totalGramsCell = document.createElement('td');
-                    totalGramsCell.className = 'total-grams-cell';
-                    totalGramsCell.id = `total-grams-${mIdx}`;
-                    totalGramsCell.textContent = '0.0';
-
-                    // 应摊运费
-                    const amountCell = document.createElement('td');
-                    amountCell.className = 'amount-cell';
-                    amountCell.id = `amount-${mIdx}`;
-                    amountCell.textContent = '0.00';
-
-                    // 移除成员
-                    const removeCell = document.createElement('td');
-                    removeCell.className = 'remove-cell';
-                    const removeBtn = document.createElement('button');
-                    removeBtn.innerHTML = '&times;';
-                    removeBtn.title = '移除该成员';
-                    removeBtn.addEventListener('click', () => removeMember(mIdx));
-                    removeCell.appendChild(removeBtn);
-
-                    row.appendChild(nameCell);
-                    row.appendChild(grainCell);
-                    row.appendChild(packCell);
-                    row.appendChild(totalGramsCell);
-                    row.appendChild(amountCell);
-                    row.appendChild(removeCell);
-                    tableBody.appendChild(row);
+                    
+                    itemDiv.appendChild(select);
+                    itemDiv.appendChild(qtyInput);
+                    itemDiv.appendChild(removeItemBtn);
+                    grainDiv.appendChild(itemDiv);
                 });
-
-                updateCurrencyBadges();
-                updateSummaryDisplay();
-            }
-
-            // 获取每人均摊的包装克重
-            function getPerMemberPackagingGrams() {
-                const totalPackaging = parseFloat(totalPackagingGramsInput.value) || 0;
-                const memberCount = members.length;
-                return memberCount > 0 ? totalPackaging / memberCount : 0;
-            }
-
-            function removeMember(index) {
-                if (members.length <= 1) { showError('至少保留一位成员'); return; }
-                members.splice(index, 1);
-                renderMemberTable();
-                clearAmounts();
-            }
-
-            function clearAmounts() {
-                document.querySelectorAll('.amount-cell').forEach(el => {
-                    if (el.id.startsWith('amount-')) el.textContent = '0.00';
+                
+                const addGrainBtn = document.createElement('button');
+                addGrainBtn.className = 'remove-btn';
+                addGrainBtn.textContent = '+谷子';
+                addGrainBtn.style.fontSize = '0.65rem';
+                addGrainBtn.style.color = 'var(--blue)';
+                addGrainBtn.addEventListener('click', () => {
+                    if (grainTypes.length === 0) return;
+                    members[mIdx].grainItems.push({ typeId: grainTypes[0].id, quantity: 1 });
+                    renderMemberTable();
                 });
-                document.querySelectorAll('.total-grams-cell').forEach(el => {
-                    if (el.id.startsWith('total-grams-')) el.textContent = '0.0';
+                grainDiv.appendChild(addGrainBtn);
+                grainCell.appendChild(grainDiv);
+                
+                const packCell = document.createElement('td');
+                packCell.style.textAlign = 'center';
+                packCell.style.fontWeight = '600';
+                packCell.style.color = 'var(--orange)';
+                packCell.textContent = perMemberPackaging.toFixed(1);
+                
+                const totalGramsCell = document.createElement('td');
+                totalGramsCell.className = 'total-grams-cell';
+                totalGramsCell.id = `total-grams-${mIdx}`;
+                totalGramsCell.textContent = '0.0';
+                
+                const amountCell = document.createElement('td');
+                amountCell.className = 'amount-cell';
+                amountCell.id = `amount-${mIdx}`;
+                amountCell.textContent = '0.00';
+                
+                const removeCell = document.createElement('td');
+                const removeBtn = document.createElement('button');
+                removeBtn.className = 'remove-btn';
+                removeBtn.textContent = '×';
+                removeBtn.addEventListener('click', () => {
+                    if (members.length <= 1) return;
+                    members.splice(mIdx, 1);
+                    renderMemberTable();
                 });
+                removeCell.appendChild(removeBtn);
+                
+                row.appendChild(nameCell);
+                row.appendChild(grainCell);
+                row.appendChild(packCell);
+                row.appendChild(totalGramsCell);
+                row.appendChild(amountCell);
+                row.appendChild(removeCell);
+                tbody.appendChild(row);
+            });
+            
+            calculate();
+        }
+
+        // ==================== 兼容下载 ====================
+        function downloadBlob(blob, fileName) {
+            if (window.navigator && window.navigator.msSaveBlob) {
+                window.navigator.msSaveBlob(blob, fileName);
+                return true;
             }
-
-            function showError(msg) {
-                errorBox.classList.remove('hidden');
-                errorText.textContent = msg;
-                setTimeout(() => errorBox.classList.add('hidden'), 4000);
+            try {
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = fileName;
+                a.style.display = 'none';
+                document.body.appendChild(a);
+                a.click();
+                setTimeout(() => {
+                    document.body.removeChild(a);
+                    URL.revokeObjectURL(url);
+                }, 3000);
+                return true;
+            } catch (e) {
+                console.error('a标签下载失败:', e);
             }
-            function hideError() { errorBox.classList.add('hidden'); }
+            try {
+                const reader = new FileReader();
+                reader.onload = function() {
+                    const dataUrl = reader.result;
+                    const a = document.createElement('a');
+                    a.href = dataUrl;
+                    a.download = fileName;
+                    a.style.display = 'none';
+                    document.body.appendChild(a);
+                    a.click();
+                    setTimeout(() => { document.body.removeChild(a); }, 3000);
+                };
+                reader.readAsDataURL(blob);
+                return true;
+            } catch (e) {
+                console.error('FileReader下载失败:', e);
+            }
+            return false;
+        }
 
-            // ---------- 计算核心 ----------
-            function calculateAndDisplay() {
-                hideError();
-
-                const shippingTotal = parseFloat(totalShippingInput.value);
-                if (isNaN(shippingTotal) || shippingTotal < 0) { showError('国际运费总价无效'); return; }
-
-                const totalPackagingGrams = parseFloat(totalPackagingGramsInput.value) || 0;
+        // ==================== 导出XLSX（单Sheet） ====================
+        function exportToExcel() {
+            try {
+                calculate();
+                if (typeof XLSX === 'undefined') {
+                    showToast('❌ 库加载失败，请检查网络', 'error');
+                    return;
+                }
+                const symbol = document.getElementById('currencySymbol').value || '¥';
+                const shippingTotal = parseFloat(document.getElementById('totalShippingAmount').value) || 0;
+                const totalPackagingGrams = parseFloat(document.getElementById('totalPackagingGrams').value) || 0;
                 const perMemberPackaging = getPerMemberPackagingGrams();
-
-                // 计算每位成员的谷子总克重
-                const memberGrainGrams = members.map(m => {
-                    let totalGrams = 0;
-                    m.grainItems.forEach(item => {
-                        const type = grainTypes.find(t => t.id === item.typeId);
-                        if (type && !isNaN(type.weightPerUnit) && type.weightPerUnit >= 0) {
-                            totalGrams += type.weightPerUnit * (parseFloat(item.quantity) || 0);
-                        }
-                    });
-                    return totalGrams;
+                const totalGrainGrams = members.reduce((s, m) => s + getMemberGrainGrams(m), 0);
+                const totalCombinedGrams = totalGrainGrams + totalPackagingGrams;
+                const perGramPrice = totalCombinedGrams > 0 ? shippingTotal / totalCombinedGrams : 0;
+                
+                const data = [];
+                data.push(['【设置】', '', '', '']);
+                data.push(['国际运费总价', shippingTotal, symbol, '']);
+                data.push(['币种', symbol, '', '']);
+                data.push(['包装物总重量（除去谷子以外的重量）(g)', totalPackagingGrams, '', '']);
+                data.push(['', '', '', '']);
+                data.push(['【谷子类型库】', '', '', '']);
+                data.push(['谷子类型名称', '单个克重(g)', '', '']);
+                grainTypes.forEach(t => {
+                    data.push([t.name, t.weightPerUnit, '', '']);
                 });
-
-                // 计算每位成员的总克重（谷子+平均包装）
-                const memberTotalGrams = memberGrainGrams.map(g => g + perMemberPackaging);
-                const totalCombinedGrams = memberTotalGrams.reduce((s, v) => s + v, 0);
-
-                if (totalCombinedGrams <= 0) { showError('总克重必须大于0'); return; }
-
-                // 每克单价
-                const perGramPrice = shippingTotal / totalCombinedGrams;
-
-                // 更新每位成员的显示
-                members.forEach((member, index) => {
-                    const totalGramsCell = document.getElementById(`total-grams-${index}`);
-                    if (totalGramsCell) totalGramsCell.textContent = memberTotalGrams[index].toFixed(1);
-
-                    const amountCell = document.getElementById(`amount-${index}`);
-                    if (amountCell) {
-                        const amount = memberTotalGrams[index] * perGramPrice;
-                        amountCell.textContent = amount.toFixed(2);
+                data.push(['', '', '', '']);
+                data.push(['【成员明细】', '', '', '', '', '']);
+                data.push(['姓名', '谷子类型', '数量', '克重(g)', '总克重(g)', '应摊运费']);
+                
+                members.forEach(member => {
+                    const grainGrams = getMemberGrainGrams(member);
+                    const totalGrams = grainGrams + perMemberPackaging;
+                    const amount = totalGrams * perGramPrice;
+                    
+                    if (member.grainItems.length === 0) {
+                        data.push([member.name, '', '', '', totalGrams.toFixed(1), amount.toFixed(2)]);
+                    } else {
+                        member.grainItems.forEach((item, idx) => {
+                            const type = grainTypes.find(t => t.id === item.typeId);
+                            const typeName = type ? type.name : '';
+                            const typeWeight = type ? type.weightPerUnit : 0;
+                            const qty = parseInt(item.quantity, 10) || 0;
+                            const itemGrams = typeWeight * qty;
+                            
+                            if (idx === 0) {
+                                data.push([member.name, typeName, qty, itemGrams.toFixed(1), totalGrams.toFixed(1), amount.toFixed(2)]);
+                            } else {
+                                data.push(['', typeName, qty, itemGrams.toFixed(1), '', '']);
+                            }
+                        });
                     }
                 });
-
-                // 更新汇总
-                const totalGrainGrams = memberGrainGrams.reduce((s, v) => s + v, 0);
-                updateSummaryDisplay(totalGrainGrams, totalPackagingGrams, totalCombinedGrams, shippingTotal, perGramPrice);
+                
+                data.push(['合计', '', '', totalGrainGrams.toFixed(1), totalCombinedGrams.toFixed(1), shippingTotal.toFixed(2)]);
+                data.push(['', '', '', '', '', '']);
+                data.push(['说明：', '每位成员应摊运费 = (个人谷子总克重 + 个人包装物重量) ÷ 全体总克重 × 运费总价', '', '', '', '']);
+                
+                const ws = XLSX.utils.aoa_to_sheet(data);
+                ws['!cols'] = [{ wch: 18 }, { wch: 18 }, { wch: 10 }, { wch: 12 }, { wch: 14 }, { wch: 14 }];
+                
+                const wb = XLSX.utils.book_new();
+                XLSX.utils.book_append_sheet(wb, ws, '国际计算器');
+                
+                const wbout = XLSX.write(wb, { bookType: 'xlsx', type: 'array' });
+                const blob = new Blob([wbout], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+                const success = downloadBlob(blob, `国际计算器_${new Date().toISOString().slice(0,10)}.xlsx`);
+                if (success) showToast('✅ XLSX导出成功！');
+                else showToast('❌ 导出失败，请尝试其他浏览器', 'error');
+            } catch (err) {
+                console.error('导出错误:', err);
+                showToast('❌ 导出失败: ' + err.message, 'error');
             }
+        }
 
-            function updateSummaryDisplay(forceGrainGrams, forcePackGrams, forceCombinedGrams, forceShipAmt, forcePerGram) {
-                const shipAmount = forceShipAmt !== undefined ? forceShipAmt : parseFloat(totalShippingInput.value) || 0;
-
-                let totalGrainGrams = forceGrainGrams;
-                if (totalGrainGrams === undefined) {
-                    totalGrainGrams = members.reduce((sum, m) => {
-                        let grams = 0;
-                        m.grainItems.forEach(item => {
-                            const type = grainTypes.find(t => t.id === item.typeId);
-                            if (type && !isNaN(type.weightPerUnit)) grams += type.weightPerUnit * (parseFloat(item.quantity) || 0);
-                        });
-                        return sum + grams;
-                    }, 0);
+        // ==================== 下载极简模板 ====================
+        function downloadTemplate() {
+            try {
+                if (typeof XLSX === 'undefined') {
+                    showToast('❌ 库加载失败，请检查网络', 'error');
+                    return;
                 }
-
-                const totalPackGrams = forcePackGrams !== undefined ? forcePackGrams : (parseFloat(totalPackagingGramsInput.value) || 0);
-                const combinedGrams = forceCombinedGrams !== undefined ? forceCombinedGrams : totalGrainGrams + totalPackGrams;
-                const perGram = forcePerGram !== undefined ? forcePerGram : (combinedGrams > 0 ? shipAmount / combinedGrams : 0);
-
-                if (totalGrainGramsDisplay) totalGrainGramsDisplay.textContent = totalGrainGrams.toFixed(1);
-                if (totalPackGramsDisplay) totalPackGramsDisplay.textContent = totalPackGrams.toFixed(1);
-                if (totalCombinedGramsDisplay) totalCombinedGramsDisplay.textContent = combinedGrams.toFixed(1);
-                if (displayShippingAmount) displayShippingAmount.textContent = shipAmount.toFixed(2);
-                if (perGramPriceDisplay) perGramPriceDisplay.textContent = perGram.toFixed(3);
-
-                const symbol = currencySymbolInput.value.trim() || '€';
-                if (shipCur) shipCur.textContent = symbol;
-                if (perGramCur) perGramCur.textContent = `${symbol}/g`;
+                
+                const data = [];
+                data.push(['【① 设置】', '', '']);
+                data.push(['项目', '值', '说明']);
+                data.push(['国际运费总价', 300, '填数字']);
+                data.push(['币种', '¥', '填 ¥ 或 ￥']);
+                data.push(['包装物总重量（除去谷子以外的重量）(g)', 245, '所有包装合计']);
+                data.push(['', '', '']);
+                data.push(['', '', '']);
+                data.push(['【② 谷子类型库】', '', '']);
+                data.push(['谷子类型名称', '单个克重(g)', '说明']);
+                data.push(['普通谷子', 50, '同类型只填一行']);
+                data.push(['大颗粒谷子', 80, '名称可自定义']);
+                data.push(['混合坚果', 120, '不需要的行留空']);
+                data.push(['', '', '']);
+                data.push(['', '', '']);
+                data.push(['【③ 成员名单】', '', '']);
+                data.push(['姓名', '', '']);
+                data.push(['Alice', '', '']);
+                data.push(['Bob', '', '']);
+                data.push(['Charlie', '', '']);
+                data.push(['', '', '']);
+                data.push(['', '', '']);
+                data.push(['', '', '']);
+                data.push(['', '', '']);
+                data.push(['', '', '']);
+                data.push(['', '', '']);
+                data.push(['填写说明：', '', '']);
+                data.push(['1. 只需填姓名，导入后在网页里分配每个人吃的谷子', '', '']);
+                data.push(['2. 谷子类型必须和②中的名称一致', '', '']);
+                data.push(['3. 运费、包装物总重量填在①中', '', '']);
+                
+                const ws = XLSX.utils.aoa_to_sheet(data);
+                ws['!cols'] = [{ wch: 20 }, { wch: 18 }, { wch: 28 }];
+                
+                const wb = XLSX.utils.book_new();
+                XLSX.utils.book_append_sheet(wb, ws, '国际计算器模板');
+                
+                const wbout = XLSX.write(wb, { bookType: 'xlsx', type: 'array' });
+                const blob = new Blob([wbout], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+                downloadBlob(blob, `国际计算器_模板_${new Date().toISOString().slice(0,10)}.xlsx`);
+                showToast('✅ 模板下载成功！');
+            } catch (err) {
+                console.error('模板下载错误:', err);
+                showToast('❌ 模板下载失败: ' + err.message, 'error');
             }
+        }
 
-            function updateCurrencyBadges() {
-                const symbol = currencySymbolInput.value.trim() || '€';
-                if (shipCur) shipCur.textContent = symbol;
-                if (perGramCur) perGramCur.textContent = `${symbol}/g`;
+        // ==================== 导入极简模板 ====================
+        function importTemplate(file) {
+            if (typeof XLSX === 'undefined') {
+                showImportStatus('❌ 库加载失败，请检查网络', 'error');
+                return;
             }
+            
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const data = new Uint8Array(e.target.result);
+                    const workbook = XLSX.read(data, { type: 'array' });
+                    
+                    const sheetName = workbook.SheetNames[0];
+                    const sheet = workbook.Sheets[sheetName];
+                    const rows = XLSX.utils.sheet_to_json(sheet, { header: 1 });
+                    
+                    let shippingTotal = 300;
+                    let packagingTotal = 245;
+                    let currency = '¥';
+                    let newGrainTypes = [];
+                    let memberNames = [];
+                    
+                    let currentSection = 'none';
+                    
+                    for (let i = 0; i < rows.length; i++) {
+                        const row = rows[i];
+                        if (!row || row.length === 0) continue;
+                        const firstCell = row[0] ? String(row[0]).trim() : '';
+                        if (!firstCell) continue;
+                        
+                        if (firstCell.includes('① 设置')) { currentSection = 'settings'; continue; }
+                        if (firstCell.includes('② 谷子类型')) { currentSection = 'grainTypes'; continue; }
+                        if (firstCell.includes('③ 成员')) { currentSection = 'members'; continue; }
+                        
+                        if (firstCell.startsWith('填写说明') || firstCell.startsWith('1.') || firstCell.startsWith('2.') || firstCell.startsWith('3.') || firstCell.startsWith('4.')) continue;
+                        if (firstCell === '项目' || firstCell === '谷子类型名称' || firstCell === '姓名' || firstCell === '说明') continue;
+                        
+                        if (currentSection === 'settings') {
+                            if (firstCell === '国际运费总价' && row[1] !== undefined) {
+                                shippingTotal = parseFloat(row[1]) || 0;
+                            }
+                            if ((firstCell === '包装总克重(g)' || firstCell.includes('包装物总重量')) && row[1] !== undefined) {
+                                packagingTotal = parseFloat(row[1]) || 0;
+                            }
+                            if (firstCell === '币种' && row[1] !== undefined) {
+                                const v = String(row[1]).trim();
+                                currency = (v === '￥' || v.includes('人民币')) ? '￥' : '¥';
+                            }
+                        }
+                        
+                        if (currentSection === 'grainTypes') {
+                            const weight = parseFloat(row[1]);
+                            if (firstCell && !isNaN(weight)) {
+                                newGrainTypes.push({
+                                    id: `gt${nextGrainTypeId++}`,
+                                    name: firstCell,
+                                    weightPerUnit: weight
+                                });
+                            }
+                        }
+                        
+                        if (currentSection === 'members') {
+                            if (firstCell && firstCell !== '合计') {
+                                memberNames.push(firstCell);
+                            }
+                        }
+                    }
+                    
+                    if (newGrainTypes.length === 0) {
+                        showImportStatus('❌ 未找到谷子类型，请检查「② 谷子类型库」区域', 'error');
+                        return;
+                    }
+                    if (memberNames.length === 0) {
+                        showImportStatus('❌ 未找到成员名单，请检查「③ 成员名单」区域', 'error');
+                        return;
+                    }
+                    
+                    grainTypes = newGrainTypes;
+                    members = [];
+                    memberNames.forEach(name => {
+                        members.push({
+                            id: `m${nextMemberId++}`,
+                            name: name,
+                            grainItems: [{ typeId: grainTypes[0].id, quantity: 1 }]
+                        });
+                    });
+                    
+                    document.getElementById('totalShippingAmount').value = shippingTotal;
+                    document.getElementById('totalPackagingGrams').value = packagingTotal;
+                    document.getElementById('currencySymbol').value = currency;
+                    
+                    renderGrainTypes();
+                    renderMemberTable();
+                    saveDraft();
+                    
+                    showImportStatus(`✅ 导入成功！${members.length} 位成员、${grainTypes.length} 种谷子类型。请在网页内为每位成员分配谷子。`, 'success');
+                    showToast('✅ 模板导入成功！');
+                    
+                } catch (err) {
+                    console.error('解析错误:', err);
+                    showImportStatus('❌ 文件解析失败: ' + err.message, 'error');
+                }
+            };
+            reader.onerror = () => showImportStatus('❌ 文件读取失败', 'error');
+            reader.readAsArrayBuffer(file);
+        }
 
-            // ---------- 添加谷子类型 ----------
-            function addGrainType(name = `谷子${grainTypes.length + 1}`, weight = 60) {
-                grainTypes.push({ id: `gt${nextGrainTypeId++}`, name: name, weightPerUnit: weight });
+        // ==================== 初始化 ====================
+        function init() {
+            document.getElementById('addGrainTypeBtn').addEventListener('click', () => {
+                grainTypes.push({ id: `gt${nextGrainTypeId++}`, name: `谷子${grainTypes.length + 1}`, weightPerUnit: 60 });
                 renderGrainTypes();
-            }
-
-            // ---------- 添加成员 ----------
-            function addMember(name = `成员${members.length + 1}`) {
-                members.push({
-                    id: `m${nextMemberId++}`,
-                    name: name,
-                    grainItems: grainTypes.length > 0 ? [{ typeId: grainTypes[0].id, quantity: 1 }] : []
-                });
                 renderMemberTable();
-                clearAmounts();
-            }
-
-            // ---------- 初始化 ----------
-            function initializeSample() {
-                totalShippingInput.value = '300.00';
-                totalPackagingGramsInput.value = '245';
-                currencySymbolInput.value = '€';
-                renderGrainTypes();
-                renderMemberTable();
-                calculateAndDisplay();
-            }
-
-            // ---------- 事件绑定 ----------
-            addGrainTypeBtn.addEventListener('click', () => addGrainType());
-            addMemberBtn.addEventListener('click', () => addMember());
-            calculateBtn.addEventListener('click', calculateAndDisplay);
-
-            totalShippingInput.addEventListener('input', () => updateSummaryDisplay());
-            totalPackagingGramsInput.addEventListener('input', () => {
-                renderMemberTable(); // 重新渲染以更新平均包装克重显示
-                updateSummaryDisplay();
             });
-            currencySymbolInput.addEventListener('input', () => {
-                updateCurrencyBadges();
-                updateSummaryDisplay();
+            
+            document.getElementById('addMemberBtn').addEventListener('click', () => {
+                members.push({ id: `m${nextMemberId++}`, name: `成员${members.length + 1}`, grainItems: grainTypes.length > 0 ? [{ typeId: grainTypes[0].id, quantity: 1 }] : [] });
+                renderMemberTable();
+            });
+            
+            document.getElementById('calculateBtn').addEventListener('click', () => {
+                const summary = calculate();
+                saveHistoryRecord(summary);
             });
 
-            window.addEventListener('DOMContentLoaded', initializeSample);
-        })();
+            document.getElementById('exportBtn').addEventListener('click', exportToExcel);
+            document.getElementById('downloadTemplateBtn').addEventListener('click', downloadTemplate);
+            
+            document.getElementById('importTemplateInput').addEventListener('change', (e) => {
+                const file = e.target.files[0];
+                if (file) {
+                    importTemplate(file);
+                    e.target.value = '';
+                }
+            });
+            
+            document.getElementById('totalShippingAmount').addEventListener('input', calculate);
+            document.getElementById('totalPackagingGrams').addEventListener('input', () => renderMemberTable());
+            document.getElementById('currencySymbol').addEventListener('change', calculate);
+
+            document.getElementById('historyList').addEventListener('click', (e) => {
+                const loadId = e.target.getAttribute('data-history-load');
+                const deleteId = e.target.getAttribute('data-history-delete');
+
+                if (loadId) {
+                    loadHistoryRecord(loadId);
+                }
+                if (deleteId && confirm('确定删除这条历史记录？')) {
+                    deleteHistoryRecord(deleteId);
+                }
+            });
+
+            document.getElementById('clearHistoryBtn').addEventListener('click', () => {
+                if (!confirm('确定清空全部历史记录？此操作不可恢复。')) return;
+                try {
+                    localStorage.removeItem(HISTORY_KEY);
+                } catch (e) {}
+                renderHistory();
+                showToast('✅ 历史记录已清空');
+            });
+            
+            const draft = loadDraft();
+            if (draft) {
+                applyState(draft);
+            }
+
+            renderGrainTypes();
+            renderMemberTable();
+            renderHistory();
+        }
+
+        document.addEventListener('DOMContentLoaded', init);
     </script>
 </body>
 </html>
