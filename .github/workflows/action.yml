@@ -1,0 +1,5 @@
+name: 'Node24 Hello Action'
+description: '一个使用 Node.js 24 运行的最小 GitHub Action'
+runs:
+  using: 'node24'
+  main: 'index.js'
